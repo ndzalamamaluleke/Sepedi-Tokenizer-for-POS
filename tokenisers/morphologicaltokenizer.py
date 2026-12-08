@@ -17,15 +17,10 @@ class Morphological_Tokenizer:
             #demonstratives and special spellings
             "še","w", "w", "y", "tš", "ts"]
 
-        #self.concords = { "ba",  "di"}
-        #self.object_concords = {"ng", "re", "ra", "ka", "go", "le", "mo", "ba", "e", "a", "se", "di", "o", "bo"}
-
-        #self.tense_markers = {"a", "tla", "tlo", "yo", "ke", "ka", "sa"}
-
         #common sepedi suffixes
         self.suffixes = [
             #finals/terminals
-            "a", "e", "ê", "i",
+            "a", "e", "ê", "i", "o",
             "ile", "ilê", "itše", "itšê", "tše", "tšê", "ele", "elê", "ng",
             #verb extensions
             "el", "etš", "ed", "êl", "êtš", "êd", "ets"         #applied
@@ -43,11 +38,13 @@ class Morphological_Tokenizer:
             #other
             "ago", "il"
         ]
-        self.terminals = ["o",  "ere", "ele", "mne", "nne"]
-        self.extensions = ["eng", "ang", "ong", "ohle", "atsan", "ing", "nyeng", "sana", "eg",
-                           "itsa", "etsa", "anwa",
-                           "anwe", "egile", "ela", "elwa", "elana", "elane", "elanwa",
-                           "elanwe", "itša"]
+        #self.terminals = ["ere", "mne", "nne"]
+        #self.extensions = ["eng", "ang", "ong", "ohle", "atsan", "nyeng", "sana", "eg", "itsa", "etsa"
+        #                   "anwe", "elwa", "elana", "elane", "elanwa","elanwe", "itša"]
+
+        #sort by length to process the longest first
+        self.prefixes = sorted(self.prefixes, key=len, reverse=True)
+        self.suffixes = sorted(self.suffixes, key=len, reverse=True)
 
     def _split_into_morphemes(self, word: str):
 
@@ -55,45 +52,40 @@ class Morphological_Tokenizer:
         if not word or len(word) <= 2:
             return [word]
 
-        tokens = []
-
+        prefixes = []
+        suffixes = []
         remaining = word
 
-        for terminal in self.terminals:
-            if remaining.endswith(terminal) and len(remaining) > len(terminal) + 2:
-                extracted_terminal = terminal
-                remaining = remaining[:-len(terminal)]
-                break
-
-
-        #get the prefixes
-        for prefix in sorted(self.prefixes, key=len, reverse=True):
-            if remaining.startswith(prefix) and len(remaining) > len(prefix) + 2:
-                if len(prefix) == 1 and remaining[1] in ["a", "e", "i", "o", "u"]:
-                    continue
-                else:
-                    tokens.append(prefix)
+        # get the prefixes
+        found_affix = True
+        while found_affix and remaining:
+            for prefix in self.prefixes:
+                found_affix = False
+                if remaining.startswith(prefix) and len(remaining) > len(prefix) + 2:
+                    found_affix = True
+                    prefixes.append(prefix)
                     remaining = remaining[len(prefix):]
-                    #print(remaining)
                     break
 
-        extracted_suffix = ""
-        #extract extenstion
-        for suffix in sorted(self.extensions, key=len, reverse=True):
-            if remaining.endswith(suffix) and len(remaining) > len(suffix) + 2:
-                extracted_suffix = suffix
-                remaining = remaining[:-len(suffix)]
-                #print(remaining)
-                break
+        #get suffixes
+        found_affix = True
+        while found_affix and remaining:
+            for suffix in self.suffixes:
+                found_affix = False
+                if remaining.endswith(suffix) and len(remaining) > len(suffix) + 2:
+                    found_affix = True
+                    suffixes.insert(0,suffix)
+                    remaining = remaining[:-len(suffix)]
+                    break
 
-        #treat the remaining as a stem
-        if remaining:
-            tokens.append(remaining)
-            #print(remaining)
-        if len(extracted_suffix) > 0:
-            tokens.append(extracted_suffix)
 
-        #print(f"tokens are {tokens}")
+
+
+
+        prefixes.append(remaining)
+        tokens = prefixes + suffixes
+
+        print(f"tokens are {tokens}")
 
         return tokens
 
