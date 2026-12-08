@@ -1,23 +1,53 @@
 from collections import defaultdict
 
-from util.normalise import normalize
+from utils.normalise import normalize
 
 class Morphological_Tokenizer:
     def __init__(self):
         #common sepedi prefixes morphemes
-        self.prefixes = {"mo", "re", "ke", "o", "le", "ba", "bo", "me", "le", "ma", "se",
-                         "di", "ma", "go", "ga", "fa", "m", "bu", "bj", "ngw", "še", "di", "n",
-                         "we", "yo", "wo", "ye", "le", "a", "tše", "tse", "bjo", "mo", "fa"}
+        self.prefixes = [
+            #noun class prefixes and concords
+            "mo", "mm", "ngw", "ba", "bo", "bj", "me", "le", "ma", "se", "di", "n", "m", "go", "fa",
+            #subject concords
+            "ke", "o", "a", "re", "le", "ba", "e", "se", "di", "bo", "go",
+            #object concords
+            "n", "go", "mo", "re", "le", "ba", "o", "e", "se", "di", "bo",
+            #tense, aspect and negative markers
+            "a", "sa", "ka", "tla", "tlo", "se", "ga", "go",
+            #demonstratives and special spellings
+            "še","w", "w", "y", "tš", "ts"]
+
         #self.concords = { "ba",  "di"}
         #self.object_concords = {"ng", "re", "ra", "ka", "go", "le", "mo", "ba", "e", "a", "se", "di", "o", "bo"}
 
         #self.tense_markers = {"a", "tla", "tlo", "yo", "ke", "ka", "sa"}
 
         #common sepedi suffixes
-        self.suffixes = {"a", "i", "o", "e", "eng", "ang", "ong", "ohle", "ile", "atsana", "ing",
-                         "nyeng", "sana", "gadi", "ana", "anani", "iwa", "isa", "iša", "itsa", "etsa",
-                         "ola", "ile", "wa", "ilwe", "ane", "anwa", "anwe", "ega", "egile", "ela",
-                         "etše", "elwa", "etšwe", "elana", "elane", "elanwa", "elanwe", "etša", "itša", "ago"}
+        self.suffixes = [
+            #finals/terminals
+            "a", "e", "ê", "i",
+            "ile", "ilê", "itše", "itšê", "tše", "tšê", "ele", "elê", "ng",
+            #verb extensions
+            "el", "etš", "ed", "êl", "êtš", "êd", "ets"         #applied
+            "iš", "is", "y", "tšh",                             #causative
+            "an", "any",                                        #reciprocal
+            "w", "iw", "ew",                                    #passive
+            "eg", "êg", "al", "agal", "agets", "agêtš",         #neuter/stative
+            "ol", "oll", "olol", "ots", "otš", "od",            #reversive transitive
+            "og", "olog", "os",                                 #reversive intransitive
+            "ar", "am",                                         #contactive/positional
+            #diminutives
+            "ana", "ane", "nyana", "nyane",
+            #augmentative/feminine
+            "gadi",
+            #other
+            "ago", "il"
+        ]
+        self.terminals = ["o",  "ere", "ele", "mne", "nne"]
+        self.extensions = ["eng", "ang", "ong", "ohle", "atsan", "ing", "nyeng", "sana", "eg",
+                           "itsa", "etsa", "anwa",
+                           "anwe", "egile", "ela", "elwa", "elana", "elane", "elanwa",
+                           "elanwe", "itša"]
 
     def _split_into_morphemes(self, word: str):
 
@@ -28,6 +58,13 @@ class Morphological_Tokenizer:
         tokens = []
 
         remaining = word
+
+        for terminal in self.terminals:
+            if remaining.endswith(terminal) and len(remaining) > len(terminal) + 2:
+                extracted_terminal = terminal
+                remaining = remaining[:-len(terminal)]
+                break
+
 
         #get the prefixes
         for prefix in sorted(self.prefixes, key=len, reverse=True):
@@ -41,30 +78,13 @@ class Morphological_Tokenizer:
                     break
 
         extracted_suffix = ""
-        #extract suffix
-        for suffix in sorted(self.suffixes, key=len, reverse=True):
+        #extract extenstion
+        for suffix in sorted(self.extensions, key=len, reverse=True):
             if remaining.endswith(suffix) and len(remaining) > len(suffix) + 2:
                 extracted_suffix = suffix
                 remaining = remaining[:-len(suffix)]
                 #print(remaining)
                 break
-
-        #tense_marker = ""
-        """for marker in sorted(self.tense_markers, key=len, reverse=True):
-            if remaining.startswith(marker) and len(remaining) > len(marker) + 2:
-                tense_marker = marker
-                remaining = remaining[len(marker):]
-                tokens.append(tense_marker)
-                break"""
-
-        """object_concord = ""
-        for concord in sorted(self.object_concords, key=len, reverse=True):
-            if remaining.startswith(concord):
-                object_concord = concord
-                remaining = remaining[len(concord):]
-                tokens.append(object_concord)
-                break"""
-
 
         #treat the remaining as a stem
         if remaining:
