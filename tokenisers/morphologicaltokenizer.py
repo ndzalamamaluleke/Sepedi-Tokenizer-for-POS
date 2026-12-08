@@ -20,7 +20,7 @@ class Morphological_Tokenizer:
         #common sepedi suffixes
         self.suffixes = [
             #finals/terminals
-            "a", "e", "ê", "i", "o",
+            "a", "e", "ê", "i"
             "ile", "ilê", "itše", "itšê", "tše", "tšê", "ele", "elê", "ng",
             #verb extensions
             "el", "etš", "ed", "êl", "êtš", "êd", "ets"         #applied
@@ -61,7 +61,7 @@ class Morphological_Tokenizer:
         while found_affix and remaining:
             for prefix in self.prefixes:
                 found_affix = False
-                if remaining.startswith(prefix) and len(remaining) > len(prefix) + 2:
+                if remaining.startswith(prefix) and len(remaining):
                     found_affix = True
                     prefixes.append(prefix)
                     remaining = remaining[len(prefix):]
@@ -72,7 +72,7 @@ class Morphological_Tokenizer:
         while found_affix and remaining:
             for suffix in self.suffixes:
                 found_affix = False
-                if remaining.endswith(suffix) and len(remaining) > len(suffix) + 2:
+                if remaining.endswith(suffix) and len(remaining):
                     found_affix = True
                     suffixes.insert(0,suffix)
                     remaining = remaining[:-len(suffix)]
